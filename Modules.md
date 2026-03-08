@@ -1,26 +1,32 @@
 # Modules
 
+All detectors can be created with a single line using the shorthand API: `import cvfiq` then `cvfiq.hand()`, `cvfiq.face()`, etc.
+
+> **Tip:** Shorthand functions accept the same parameters as the full class constructors.
+
+---
+
 ## MediaPipe Solutions
 
 ### HandTrackingModule
 ```python
-from cvfiq.HandTrackingModule import HandDetector
+import cvfiq
 
-detector = HandDetector(maxHands=2, detectionCon=0.8, modelComplexity=1)
+detector = cvfiq.hand(maxHands=2, detectionCon=0.8, modelComplexity=1)
 hands, img = detector.findHands(img, draw=True)
 
 # hands[0] keys: lmList, bbox, center, type
-fingers = detector.fingersUp(hands[0])                    # [0/1 x5]
-dist, info, img = detector.findDistance(lmList[4], lmList[8], img)  # 2D distance
-dist3d = detector.findDistance3D(lmList[4], lmList[8])   # 3D distance
-angle, img = detector.findAngle(lmList[5], lmList[9], lmList[13], img)
+fingers = detector.fingersUp(hands[0])                              # [0/1 x5]
+dist, info, img = detector.findDistance(lmList[4], lmList[8], img) # 2D distance
+dist3d = detector.findDistance3D(lmList[4], lmList[8])             # 3D distance
+angle  = detector.findAngle(lmList[5], lmList[9], lmList[13])
 ```
 
 ### FaceDetectionModule
 ```python
-from cvfiq.FaceDetectionModule import FaceDetector
+import cvfiq
 
-detector = FaceDetector(minDetectionCon=0.75, modelSelection=0)
+detector = cvfiq.face(minDetectionCon=0.75, modelSelection=0)
 img, bboxs = detector.findFaces(img)
 
 # bboxs[0] keys: id, bbox, score, center, keypoints
@@ -29,9 +35,10 @@ img, bboxs = detector.findFaces(img)
 
 ### FaceMeshModule
 ```python
-from cvfiq.FaceMeshModule import FaceMeshDetector
+import cvfiq
+from cvfiq.FaceMeshModule import FaceMeshDetector  # needed for region constants
 
-detector = FaceMeshDetector(maxFaces=2, refineLandmarks=True)
+detector = cvfiq.mesh(maxFaces=2, refineLandmarks=True)
 img, faces = detector.findFaceMesh(img)
 
 # 468 landmarks per face
@@ -42,22 +49,21 @@ mouth  = detector.mouthOpen(faces[0])       # {"open": bool, "ratio": float}
 
 ### PoseModule
 ```python
-from cvfiq.PoseModule import PoseDetector
+import cvfiq
 
-detector = PoseDetector(smooth=True, smoothAlpha=0.5)
+detector = cvfiq.pose(smooth=True, smoothAlpha=0.5)
 img = detector.findPose(img)
 lmList, bboxInfo = detector.findPosition(img)
 
 # 33 body landmarks
 angle = detector.findAngle(img, 11, 13, 15)   # shoulder-elbow-wrist
-dist, img, _ = detector.findDistance(23, 24, img)
 ```
 
 ### SelfiSegmentationModule
 ```python
-from cvfiq.SelfiSegmentationModule import SelfiSegmentation
+import cvfiq
 
-seg = SelfiSegmentation(model=1)  # 0=general, 1=landscape
+seg    = cvfiq.segment(model=1)  # 0=general, 1=landscape
 imgOut = seg.removeBG(img, imgBg=(0,255,0), threshold=0.1, smooth=True, kernelSize=11)
 # imgBg can be a color tuple or another image array
 ```
@@ -70,9 +76,9 @@ imgOut = seg.removeBG(img, imgBg=(0,255,0), threshold=0.1, smooth=True, kernelSi
 
 ### GestureModule
 ```python
-from cvfiq.GestureModule import GestureDetector
+import cvfiq
 
-detector = GestureDetector('gesture_recognizer.task')
+detector = cvfiq.gesture('gesture_recognizer.task')
 gestures, img = detector.findGestures(img)
 
 # gestures[0] keys: gesture, score, hand, lmList
@@ -82,9 +88,10 @@ gestures, img = detector.findGestures(img)
 
 ### FaceLandmarkerModule
 ```python
-from cvfiq.FaceLandmarkerModule import FaceLandmarker
+import cvfiq
+from cvfiq.FaceLandmarkerModule import FaceLandmarker  # needed for blendshape constants
 
-detector = FaceLandmarker('face_landmarker.task', maxFaces=1, outputBlendshapes=True)
+detector = cvfiq.landmarker('face_landmarker.task', maxFaces=1, outputBlendshapes=True)
 faces, img = detector.findFaces(img)
 
 smiling     = detector.isSmiling(faces[0])
@@ -97,9 +104,9 @@ jaw_score   = detector.getBlendshape(faces[0], FaceLandmarker.JAW_OPEN)
 
 ### ObjectDetectorModule
 ```python
-from cvfiq.ObjectDetectorModule import ObjectDetector
+import cvfiq
 
-detector = ObjectDetector('efficientdet_lite0.tflite', maxResults=5, scoreThreshold=0.4)
+detector = cvfiq.detector('efficientdet_lite0.tflite', maxResults=5, scoreThreshold=0.4)
 objects, img = detector.findObjects(img)
 
 people = detector.getObjectsByLabel(objects, 'person')
@@ -113,9 +120,9 @@ count  = detector.countObjects(objects, 'person')
 
 ### ArucoModule
 ```python
-from cvfiq.ArucoModule import ArucoDetector
+import cvfiq
 
-detector = ArucoDetector(dictType='DICT_4X4_50')
+detector = cvfiq.aruco(dictType='DICT_4X4_50')
 markers, img = detector.findMarkers(img)
 # markers[0] keys: id, corners, center
 
@@ -127,9 +134,9 @@ marker_img = detector.generateMarker(markerId=1, size=200)
 
 ### DNNModule
 ```python
-from cvfiq.DNNModule import DNNClassifier
+import cvfiq
 
-clf = DNNClassifier('model.onnx', labelsPath='labels.txt', imgSize=(224, 224))
+clf = cvfiq.dnn('model.onnx', 'labels.txt', imgSize=(224, 224))
 clf.useGPU()  # enable CUDA if available
 
 scores, index, confidence = clf.getPrediction(img)
@@ -138,9 +145,9 @@ topK = clf.getTopK(img, k=3)   # [("cat", 0.92), ...]
 
 ### VideoStabilizerModule
 ```python
-from cvfiq.VideoStabilizerModule import VideoStabilizer
+import cvfiq
 
-stab = VideoStabilizer(smoothRadius=15, maxCorners=200, border='black')
+stab = cvfiq.stabilizer(smoothRadius=15, maxCorners=200, border='black')
 # border: 'black', 'replicate', 'reflect'
 
 imgStab = stab.stabilize(img)
@@ -154,9 +161,9 @@ stab.reset()                    # reset when switching source
 
 ### ColorModule
 ```python
-from cvfiq.ColorModule import ColorFinder
+import cvfiq
 
-cf = ColorFinder(trackBar=True)   # trackBar=True shows HSV sliders
+cf      = cvfiq.color(trackBar=True)   # trackBar=True shows HSV sliders
 hsvVals = {'hmin':35,'smin':80,'vmin':80,'hmax':85,'smax':255,'vmax':255}
 
 imgColor, mask = cf.update(img, hsvVals)
@@ -167,19 +174,19 @@ loaded  = cf.loadColor('green', 'colors.json')
 
 ### FPS
 ```python
-from cvfiq.FPS import FPS
+import cvfiq
 
-fps = FPS(avgCount=10)
-f = fps.update()                        # returns float
-f, img = fps.update(img, pos=(20,50))   # draws on image
+fps = cvfiq.fps(avgCount=10)
+f        = fps.update()                      # returns float
+f, img   = fps.update(img, pos=(20,50))     # draws on image
 ```
 
 ### PIDModule
 ```python
-from cvfiq.PIDModule import PID
+import cvfiq
 
-pid = PID([Kp, Ki, Kd], targetVal=320, axis=0,
-          limit=[-100, 100], iLimit=[-500, 500])
+pid    = cvfiq.pid([Kp, Ki, Kd], targetVal=320, axis=0,
+                   limit=[-100, 100], iLimit=[-500, 500])
 output = pid.update(currentVal)
 pid.reset()
 pid.draw(img, [cx, cy])
@@ -187,26 +194,26 @@ pid.draw(img, [cx, cy])
 
 ### PlotModule
 ```python
-from cvfiq.PlotModule import LivePlot
+import cvfiq
 
-plot = LivePlot(w=640, h=480, yLimit=[-100, 100])
-imgPlot = plot.update(value, color=(255, 0, 255))
+plotter = cvfiq.plot(w=640, h=480, yLimit=[-100, 100])
+imgPlot = plotter.update(value, color=(255, 0, 255))
 ```
 
 ### SerialModule
 ```python
-from cvfiq.SerialModule import SerialObject
+import cvfiq
 
-arduino = SerialObject(portNo=None, baudRate=9600, digits=3, timeout=1)
+arduino = cvfiq.serial(portNo=None, baudRate=9600, digits=3, timeout=1)
 arduino.sendData([1, 0, 1])
 data = arduino.getData()
 ```
 
 ### ClassificationModule
 ```python
-from cvfiq.ClassificationModule import Classifier
+import cvfiq
 
-clf = Classifier('keras_model.h5', 'labels.txt', imgSize=224)
+clf = cvfiq.classify('keras_model.h5', 'labels.txt', imgSize=224)
 scores, index, confidence = clf.getPrediction(img)
 ```
 
