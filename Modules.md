@@ -163,6 +163,120 @@ stab.reset()                    # reset when switching source
 
 ---
 
+## New Modules
+
+### QRModule
+```python
+import cvfiq
+
+scanner = cvfiq.qr()
+codes, img = scanner.findCodes(img)
+# codes[0] keys: data, type, corners, center
+```
+
+### MotionModule
+```python
+import cvfiq
+
+detector = cvfiq.motion(threshold=500, history=200, detectShadows=True)
+detected, regions, img = detector.findMotion(img)
+# regions[0] keys: bbox (x,y,w,h), center, area
+```
+
+### TrackerModule
+```python
+import cvfiq
+
+tracker = cvfiq.tracker(algo='CSRT')  # CSRT (default), KCF, MIL, MOSSE
+bbox    = tracker.select(img)         # open ROI selector, returns (x,y,w,h)
+tracker.init(img, bbox)               # initialize manually
+success, bbox, img = tracker.update(img)
+tracker.reset()
+```
+
+### OCRModule *(requires pytesseract)*
+```python
+import cvfiq
+
+reader = cvfiq.ocr(lang='eng', minConf=50)
+texts, img = reader.findText(img)
+# texts[0] keys: text, confidence, bbox, center
+raw = reader.readText(img)   # returns plain string
+```
+
+### DepthModule *(model auto-downloaded)*
+```python
+import cvfiq
+
+estimator = cvfiq.depth()
+depthMap, colorized = estimator.findDepth(img)
+# depthMap: normalized float32 array
+# colorized: COLORMAP_MAGMA visualization
+```
+
+### EmotionModule *(requires deepface)*
+```python
+import cvfiq
+
+detector = cvfiq.emotion()
+emotions, img = detector.findEmotions(img)
+# emotions[0] keys: emotion, scores, bbox, center
+```
+
+### AgeGenderModule *(models auto-downloaded)*
+```python
+import cvfiq
+
+detector = cvfiq.age_gender()
+results, img = detector.findAgeGender(img)
+# results[0] keys: gender, genderConf, age, ageConf, bbox, center
+```
+
+---
+
+## Helpers
+
+### pipeline()
+```python
+import cvfiq
+
+hand = cvfiq.hand()
+face = cvfiq.face()
+
+pipe = cvfiq.pipeline(
+    lambda img: hand.findHands(img)[1],
+    lambda img: face.findFaces(img)[0],
+)
+cvfiq.run(pipe)
+```
+
+### text() and snapshot()
+```python
+import cvfiq
+
+cvfiq.text(img, "Hello", (10, 30))                            # plain text
+cvfiq.text(img, "Label", (10, 60), color=(0,255,0), bg=True)  # with background
+path = cvfiq.snapshot(img)                                     # saves snap_001.jpg
+path = cvfiq.snapshot(img, prefix="frame", folder="output")
+```
+
+### run() — full parameters
+```python
+cvfiq.run(fn,
+    source=0,         # camera index or video file path
+    title="cvfiq",    # window title
+    showFPS=True,     # overlay FPS counter
+    quitKey='q',      # key to exit
+    width=None,       # set camera resolution
+    height=None,
+    show=True,        # False = headless mode
+    record=None,      # file path to save output video
+    keys=None,        # dict of key callbacks
+)
+```
+
+---
+
 ## Utility Modules
 
 ### ColorModule

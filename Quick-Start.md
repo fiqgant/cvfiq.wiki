@@ -106,6 +106,56 @@ cvfiq.run(process, title="cvfiq Demo")
 
 ---
 
+## Pipeline
+
+Chain multiple functions into one:
+
+```python
+import cvfiq
+
+hand = cvfiq.hand()
+face = cvfiq.face()
+
+pipe = cvfiq.pipeline(
+    lambda img: hand.findHands(img)[1],
+    lambda img: face.findFaces(img)[0],
+)
+
+cvfiq.run(pipe)
+```
+
+---
+
+## Text, Snapshot, Key Callbacks
+
+```python
+import cvfiq
+
+def process(img):
+    cvfiq.text(img, "Hello!", (10, 30))
+    cvfiq.text(img, "Label", (10, 60), bg=True)  # with background rect
+    return img
+
+# Press 's' to save a snapshot
+cvfiq.run(process, keys={'s': lambda img: cvfiq.snapshot(img)})
+```
+
+---
+
+## Headless & Record
+
+```python
+import cvfiq
+
+def process(img):
+    return img
+
+# No display, save to file
+cvfiq.run(process, show=False, record="output.mp4")
+```
+
+---
+
 ## `cvfiq.run()` Parameters
 
 | Parameter | Default | Description |
@@ -116,3 +166,6 @@ cvfiq.run(process, title="cvfiq Demo")
 | `showFPS` | `True` | Overlay FPS counter |
 | `quitKey` | `'q'` | Key to exit |
 | `width` / `height` | `None` | Set camera resolution |
+| `show` | `True` | Display window (`False` = headless/server mode) |
+| `record` | `None` | File path to save output video |
+| `keys` | `None` | Dict of key callbacks, e.g. `{'s': lambda img: cvfiq.snapshot(img)}` |
