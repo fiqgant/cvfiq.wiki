@@ -3,7 +3,8 @@
 ## Hand Tracking
 
 ```python
-import cvfiq, cv2
+import cvfiq
+from cvfiq import cv2
 
 cap      = cv2.VideoCapture(0)
 detector = cvfiq.hand(maxHands=1)
@@ -28,7 +29,8 @@ cv2.destroyAllWindows()
 ## Face Detection
 
 ```python
-import cvfiq, cv2
+import cvfiq
+from cvfiq import cv2
 
 cap      = cv2.VideoCapture(0)
 detector = cvfiq.face()
@@ -51,7 +53,8 @@ cv2.destroyAllWindows()
 ## Background Removal
 
 ```python
-import cvfiq, cv2
+import cvfiq
+from cvfiq import cv2
 
 cap = cv2.VideoCapture(0)
 seg = cvfiq.segment()
@@ -71,7 +74,8 @@ cv2.destroyAllWindows()
 ## FPS Counter
 
 ```python
-import cvfiq, cv2
+import cvfiq
+from cvfiq import cv2
 
 cap       = cv2.VideoCapture(0)
 fpsReader = cvfiq.fps(avgCount=10)
@@ -91,7 +95,8 @@ cv2.destroyAllWindows()
 ## All Detectors at Once
 
 ```python
-import cvfiq, cv2
+import cvfiq
+from cvfiq import cv2
 
 cap  = cv2.VideoCapture(0)
 hand = cvfiq.hand(maxHands=1)

@@ -1,8 +1,14 @@
 # Modules
 
-All detectors can be created with a single line using the shorthand API: `import cvfiq` then `cvfiq.hand()`, `cvfiq.face()`, etc.
+All detectors can be created with a single line using the shorthand API.
+
+```python
+import cvfiq
+from cvfiq import cv2  # cv2 is bundled — no separate install needed
+```
 
 > **Tip:** Shorthand functions accept the same parameters as the full class constructors.
+> **Tasks API models** (`gesture`, `landmarker`, `detector`) are auto-downloaded on first use — no manual download required.
 
 ---
 
@@ -72,13 +78,13 @@ imgOut = seg.removeBG(img, imgBg=(0,255,0), threshold=0.1, smooth=True, kernelSi
 
 ## MediaPipe Tasks API
 
-> These modules require external model files. Files are auto-downloaded when using the test scripts.
+> Model files are **auto-downloaded** on first use. Just call `cvfiq.gesture()`, `cvfiq.landmarker()`, or `cvfiq.detector()` — no manual download needed.
 
 ### GestureModule
 ```python
 import cvfiq
 
-detector = cvfiq.gesture('gesture_recognizer.task')
+detector = cvfiq.gesture()  # auto-downloads model if not present
 gestures, img = detector.findGestures(img)
 
 # gestures[0] keys: gesture, score, hand, lmList
@@ -91,7 +97,7 @@ gestures, img = detector.findGestures(img)
 import cvfiq
 from cvfiq.FaceLandmarkerModule import FaceLandmarker  # needed for blendshape constants
 
-detector = cvfiq.landmarker('face_landmarker.task', maxFaces=1, outputBlendshapes=True)
+detector = cvfiq.landmarker(maxFaces=1, outputBlendshapes=True)  # auto-downloads model if not present
 faces, img = detector.findFaces(img)
 
 smiling     = detector.isSmiling(faces[0])
@@ -106,7 +112,7 @@ jaw_score   = detector.getBlendshape(faces[0], FaceLandmarker.JAW_OPEN)
 ```python
 import cvfiq
 
-detector = cvfiq.detector('efficientdet_lite0.tflite', maxResults=5, scoreThreshold=0.4)
+detector = cvfiq.detector(maxResults=5, scoreThreshold=0.4)  # auto-downloads model if not present
 objects, img = detector.findObjects(img)
 
 people = detector.getObjectsByLabel(objects, 'person')
