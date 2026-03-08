@@ -1,123 +1,118 @@
 # Quick Start
 
-## Hand Tracking
+## The Simplest Possible Program
 
 ```python
 import cvfiq
-from cvfiq import cv2
 
-cap      = cv2.VideoCapture(0)
-detector = cvfiq.hand(maxHands=1)
+hand = cvfiq.hand()
 
-while True:
-    success, img = cap.read()
-    hands, img = detector.findHands(img)
+def process(img):
+    hands, img = hand.findHands(img)
+    return img
 
-    if hands:
-        lmList  = hands[0]["lmList"]
-        fingers = detector.fingersUp(hands[0])
-        print(f"Fingers up: {fingers.count(1)}")
-
-    cv2.imshow("Hand", img)
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
-
-cap.release()
-cv2.destroyAllWindows()
+cvfiq.run(process)
 ```
+
+`cvfiq.run()` handles everything: opens the camera, calls your function every frame, shows FPS, and exits when you press `q`.
+
+---
+
+## Using `cvfiq.Camera` (manual control)
+
+```python
+import cvfiq
+
+hand = cvfiq.hand(maxHands=1)
+
+with cvfiq.Camera(0, showFPS=True, title="Hand Demo") as cam:
+    for img in cam:
+        hands, img = hand.findHands(img)
+        cam.show(img)
+```
+
+---
 
 ## Face Detection
 
 ```python
 import cvfiq
-from cvfiq import cv2
 
-cap      = cv2.VideoCapture(0)
 detector = cvfiq.face()
 
-while True:
-    success, img = cap.read()
+def process(img):
     img, bboxs = detector.findFaces(img)
-
     if bboxs:
-        print(f"Face at {bboxs[0]['center']}")
+        cvfiq.circle(img, bboxs[0]["center"], 5, (255, 0, 255), cvfiq.FILLED)
+    return img
 
-    cv2.imshow("Face", img)
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
-
-cap.release()
-cv2.destroyAllWindows()
+cvfiq.run(process)
 ```
+
+---
 
 ## Background Removal
 
 ```python
 import cvfiq
-from cvfiq import cv2
 
-cap = cv2.VideoCapture(0)
 seg = cvfiq.segment()
 
-while True:
-    success, img = cap.read()
-    imgOut = seg.removeBG(img, imgBg=(0, 255, 0), smooth=True)
+def process(img):
+    return seg.removeBG(img, imgBg=(0, 255, 0), smooth=True)
 
-    cv2.imshow("Segmented", imgOut)
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
-
-cap.release()
-cv2.destroyAllWindows()
+cvfiq.run(process)
 ```
 
-## FPS Counter
+---
+
+## Gesture Recognition *(model auto-downloaded)*
 
 ```python
 import cvfiq
-from cvfiq import cv2
 
-cap       = cv2.VideoCapture(0)
-fpsReader = cvfiq.fps(avgCount=10)
+detector = cvfiq.gesture()  # downloads model on first run
 
-while True:
-    success, img = cap.read()
-    f, img = fpsReader.update(img)
+def process(img):
+    gestures, img = detector.findGestures(img)
+    for g in gestures:
+        print(g["gesture"], g["score"])
+    return img
 
-    cv2.imshow("Stream", img)
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
-
-cap.release()
-cv2.destroyAllWindows()
+cvfiq.run(process)
 ```
+
+---
 
 ## All Detectors at Once
 
 ```python
 import cvfiq
-from cvfiq import cv2
 
-cap  = cv2.VideoCapture(0)
 hand = cvfiq.hand(maxHands=1)
 face = cvfiq.face()
 body = cvfiq.pose()
 seg  = cvfiq.segment()
-fps  = cvfiq.fps()
 
-while True:
-    success, img = cap.read()
+def process(img):
+    hands, img = hand.findHands(img)
+    img, bboxs = face.findFaces(img)
+    img        = body.findPose(img)
+    img        = seg.removeBG(img, imgBg=(0, 200, 0))
+    return img
 
-    hands, img      = hand.findHands(img)
-    img, bboxs      = face.findFaces(img)
-    img             = body.findPose(img)
-    img             = seg.removeBG(img, imgBg=(0, 200, 0))
-    f, img          = fps.update(img)
-
-    cv2.imshow("cvfiq", img)
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
-
-cap.release()
-cv2.destroyAllWindows()
+cvfiq.run(process, title="cvfiq Demo")
 ```
+
+---
+
+## `cvfiq.run()` Parameters
+
+| Parameter | Default | Description |
+|---|---|---|
+| `fn` | — | Function that receives `img` and returns processed `img` |
+| `source` | `0` | Camera index or video file path |
+| `title` | `"cvfiq"` | Window title |
+| `showFPS` | `True` | Overlay FPS counter |
+| `quitKey` | `'q'` | Key to exit |
+| `width` / `height` | `None` | Set camera resolution |
